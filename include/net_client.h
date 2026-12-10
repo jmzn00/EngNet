@@ -1,9 +1,9 @@
 #ifndef NET_CLIENT_H
 #define NET_CLIENT_H
 
-#include "eng/network/net_connection.h"
-#include "eng/network/net_message.h"
-#include "eng/network/net_tsqueue.h"
+#include "net_connection.h"
+#include "net_message.h"
+#include "net_tsqueue.h"
 
 #include <asio.hpp>
 #include <cstdint>
@@ -13,7 +13,6 @@
 #include <string>
 #include <thread>
 
-namespace eng {
 namespace net {
 template <typename T> class client_interface {
 public:
@@ -63,7 +62,4 @@ private:
   tsqueue<owned_message<T>> m_qMessagesIn;
 };
 } // namespace net
-
-} // namespace eng
-
 #endif

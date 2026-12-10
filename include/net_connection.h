@@ -1,12 +1,11 @@
 #ifndef NET_CONNECTION_H
 #define NET_CONNECTION_H
 
-#include "eng/network/net_message.h"
-#include "eng/network/net_tsqueue.h"
+#include "net_message.h"
+#include "net_tsqueue.h"
 #include <asio.hpp>
 #include <memory>
 
-namespace eng {
 namespace net {
 template <typename T>
 class connection : public std::enable_shared_from_this<connection<T>> {
@@ -28,5 +27,4 @@ protected:
   tsqueue<owned_message<T>> &m_qMessagesIn;
 };
 } // namespace net
-} // namespace eng
 #endif

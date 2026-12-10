@@ -4,7 +4,6 @@
 #include <deque>
 #include <mutex>
 
-namespace eng {
 namespace net {
 
 template <typename T> class tsqueue {
@@ -59,5 +58,4 @@ protected:
   std::deque<T> deqQueue;
 };
 } // namespace net
-} // namespace eng
 #endif

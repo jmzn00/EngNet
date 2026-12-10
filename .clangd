@@ -1,0 +1,2 @@
+CompileFlags:
+  Add: [-xc++, -std=c++20, -DASIO_STANDALONE, -I/home/jmansikk/dev/EngNet/dependencies/asio/include]

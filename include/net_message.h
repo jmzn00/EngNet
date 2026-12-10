@@ -8,7 +8,6 @@
 #include <ostream>
 #include <type_traits>
 #include <vector>
-namespace eng {
 namespace net {
 
 template <typename T> struct message_header {
@@ -68,5 +67,4 @@ template <typename T> struct owned_message {
 };
 
 } // namespace net
-} // namespace eng
 #endif

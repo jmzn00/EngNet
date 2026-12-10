@@ -1,0 +1,2 @@
+/home/jmansikk/dev/EngNet/build/CMakeFiles/edit_cache.dir
+/home/jmansikk/dev/EngNet/build/CMakeFiles/rebuild_cache.dir
