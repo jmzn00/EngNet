@@ -55,7 +55,7 @@ public:
 
         if (OnClientConnect(newconn)) {
           m_deqConnections.push_back(std::move(newconn));
-          m_deqConnections.back()->ConnectToClient(nIDCounter++);
+          m_deqConnections.back()->ConnectToClient(this, nIDCounter++);
           std::cout << '[' << m_deqConnections.back()->GetID()
                     << "] CONNECTION APPROVED\n";
 
@@ -93,7 +93,11 @@ public:
                              m_deqConnections.end());
     }
   }
-  void Update(std::size_t nMaxMessages = -1) {
+  void Update(std::size_t nMaxMessages = -1, bool bWait = false) {
+    if (bWait) {
+      m_qMessagesIn.wait();
+    }
+
     std::size_t nMessageCount = 0;
     while (nMessageCount < nMaxMessages && !m_qMessagesIn.empty()) {
       auto msg = m_qMessagesIn.pop_front();
@@ -103,6 +107,7 @@ public:
       nMessageCount++;
     }
   }
+  virtual void OnClientValidated(std::shared_ptr<connection<T>> client) {}
 
 protected:
   virtual bool OnClientConnect(std::shared_ptr<connection<T>> client) {

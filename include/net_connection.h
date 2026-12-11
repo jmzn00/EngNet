@@ -8,6 +8,9 @@
 #include <memory>
 
 namespace net {
+
+template <typename T> class server_interface;
+
 template <typename T>
 class connection : public std::enable_shared_from_this<connection<T>> {
 public:
@@ -15,16 +18,29 @@ public:
   connection(owner parent, asio::io_context &asioContext,
              asio::ip::tcp::socket socket, tsqueue<owned_message<T>> &qIn)
       : m_asioContext{asioContext}, m_socket{std::move(socket)},
-        m_qMessagesIn{qIn}, m_nOwnerType{parent} {}
+        m_qMessagesIn{qIn}, m_nOwnerType{parent} {
+
+    if (m_nOwnerType == owner::server) {
+
+      m_nHandshakeOut = std::uint64_t(
+          std::chrono::system_clock::now().time_since_epoch().count());
+      m_nHandshakeCheck = scramble(m_nHandshakeOut);
+    } else {
+      m_nHandshakeIn = 0;
+      m_nHandshakeOut = 0;
+    }
+  }
 
   virtual ~connection() {}
 
   std::uint32_t GetID() const { return m_id; }
-  void ConnectToClient(std::uint32_t uid = 0) {
+  void ConnectToClient(net::server_interface<T> *server,
+                       std::uint32_t uid = 0) {
     if (m_nOwnerType == owner::server) {
       if (m_socket.is_open()) {
         m_id = uid;
-        ReadHeader();
+        WriteValidation();
+        ReadValidation(server);
       }
     }
   }
@@ -34,7 +50,7 @@ public:
           m_socket, endpoints,
           [this](std::error_code ec, asio::ip::tcp::endpoint endpoint) {
             if (!ec) {
-              ReadHeader();
+              ReadValidation();
             }
           });
       return true;
@@ -139,6 +155,50 @@ private:
     }
     ReadHeader();
   }
+  std::uint64_t scramble(std::uint64_t nInput) {
+    std::uint64_t out = nInput ^ 0xDEADBEEFC0DECAFE;
+    out = (out & 0xF0F0F0F0F0F0F0) >> 4 | (out & 0xF0F0F0F0F0F0F0) << 4;
+    return out ^ 0xC0DEFACE12345678;
+  }
+  void WriteValidation() {
+    asio::async_write(m_socket,
+                      asio::buffer(&m_nHandshakeOut, sizeof(std::uint64_t)),
+                      [this](std::error_code ec, std::size_t length) {
+                        if (ec) {
+                          m_socket.close();
+                          return;
+                        } else {
+                          if (m_nOwnerType == owner::client) {
+                            ReadHeader();
+                          }
+                        }
+                      });
+  }
+  void ReadValidation(net::server_interface<T> *server = nullptr) {
+    asio::async_read(
+        m_socket, asio::buffer(&m_nHandshakeIn, sizeof(std::uint64_t)),
+        [this, server](std::error_code ec, std::size_t length) {
+          if (!ec) {
+            if (m_nOwnerType == owner::server) {
+              if (m_nHandshakeIn == m_nHandshakeCheck) {
+                std::cout << "CLIENT VALIDATED" << std::endl;
+                server->OnClientValidated(this->shared_from_this());
+                ReadHeader();
+              } else {
+                std::cout << "CLIENT DISCONNECTED (FAIL VALIDATION)"
+                          << std::endl;
+                m_socket.close();
+              }
+            } else {
+              m_nHandshakeOut = scramble(m_nHandshakeIn);
+              WriteValidation();
+            }
+          } else {
+            std::cout << "CLIENT DISCONNECTED (READ_VALIDATION)" << std::endl;
+            m_socket.close();
+          }
+        });
+  }
 
 protected:
   asio::ip::tcp::socket m_socket;
@@ -150,6 +210,10 @@ protected:
 
   owner m_nOwnerType = owner::server;
   std::uint32_t m_id = 0;
+
+  std::uint64_t m_nHandshakeOut = 0;
+  std::uint64_t m_nHandshakeIn = 0;
+  std::uint64_t m_nHandshakeCheck = 0;
 };
 } // namespace net
 #endif

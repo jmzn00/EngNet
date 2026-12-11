@@ -1,5 +1,6 @@
 #include "client_sample.h"
 #include "net_message.h"
+#include "net_server.h"
 
 #include <cerrno>
 #include <chrono>

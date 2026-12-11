@@ -1,6 +1,7 @@
 #ifndef SERVER_SAMPLE_H
 #define SERVER_SAMPLE_H
 
+#include "net_message.h"
 #include "net_server.h"
 #include <cstdint>
 
@@ -20,10 +21,14 @@ public:
 protected:
   virtual bool
   OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) {
+    return true;
+  }
+  virtual void
+  OnClientValidated(std::shared_ptr<net::connection<CustomMsgTypes>> client) {
     net::message<CustomMsgTypes> msg;
     msg.header.id = CustomMsgTypes::ServerAccept;
+
     client->Send(msg);
-    return true;
   }
   virtual void
   OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) {
