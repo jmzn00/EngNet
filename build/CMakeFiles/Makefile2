@@ -63,11 +63,11 @@ CMAKE_BINARY_DIR = /home/jmansikk/dev/EngNet/build
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
-all:
+all: CMakeFiles/engnet_demo.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
-codegen:
+codegen: CMakeFiles/engnet_demo.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -75,8 +75,40 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
-clean:
+clean: CMakeFiles/engnet_demo.dir/clean
 .PHONY : clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/engnet_demo.dir
+
+# All Build rule for target.
+CMakeFiles/engnet_demo.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/jmansikk/dev/EngNet/build/CMakeFiles --progress-num=1,2 "Built target engnet_demo"
+.PHONY : CMakeFiles/engnet_demo.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/engnet_demo.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/jmansikk/dev/EngNet/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/engnet_demo.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/jmansikk/dev/EngNet/build/CMakeFiles 0
+.PHONY : CMakeFiles/engnet_demo.dir/rule
+
+# Convenience name for target.
+engnet_demo: CMakeFiles/engnet_demo.dir/rule
+.PHONY : engnet_demo
+
+# codegen rule for target.
+CMakeFiles/engnet_demo.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/jmansikk/dev/EngNet/build/CMakeFiles --progress-num=1,2 "Finished codegen for target engnet_demo"
+.PHONY : CMakeFiles/engnet_demo.dir/codegen
+
+# clean rule for target.
+CMakeFiles/engnet_demo.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/clean
+.PHONY : CMakeFiles/engnet_demo.dir/clean
 
 #=============================================================================
 # Targets to build the dependencies of tests.

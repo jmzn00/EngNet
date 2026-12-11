@@ -20,13 +20,16 @@ public:
   virtual ~client_interface() { Disconnect(); }
   bool Connect(const std::string &host, const std::uint16_t port) {
     try {
-      m_connection = std::make_unique<connection<T>>();
-
       asio::ip::tcp::resolver resolver(m_context);
       asio::ip::tcp::resolver::results_type endpoints =
           resolver.resolve(host, std::to_string(port));
 
+      m_connection = std::make_unique<connection<T>>(
+          connection<T>::owner::client, m_context,
+          asio::ip::tcp::socket(m_context), m_qMessagesIn);
+
       m_connection->ConnectToServer(endpoints);
+
       thrContext = std::thread([this]() { m_context.run(); });
     } catch (std::exception &e) {
       std::cerr << "CLIENT_EXCEPTION: " << e.what() << '\n';
@@ -49,6 +52,11 @@ public:
       return m_connection->IsConnected();
     } else
       return false;
+  }
+  void Send(const message<T> &msg) {
+    if (IsConnected()) {
+      m_connection->Send(msg);
+    }
   }
   tsqueue<owned_message<T>> &Incoming() { return m_qMessagesIn; }
 

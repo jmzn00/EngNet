@@ -117,12 +117,49 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named engnet_demo
+
+# Build rule for target.
+engnet_demo: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 engnet_demo
+.PHONY : engnet_demo
+
+# fast build rule for target.
+engnet_demo/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/build
+.PHONY : engnet_demo/fast
+
+#=============================================================================
 # Convenience rules to build test dependencies.
 
 # Build the dependencies of a test.
 test_prep/all: cmake_check_build_system
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_prep/all
 .PHONY : test_prep/all
+
+demo/main.o: demo/main.cpp.o
+.PHONY : demo/main.o
+
+# target to build an object file
+demo/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/demo/main.cpp.o
+.PHONY : demo/main.cpp.o
+
+demo/main.i: demo/main.cpp.i
+.PHONY : demo/main.i
+
+# target to preprocess a source file
+demo/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/demo/main.cpp.i
+.PHONY : demo/main.cpp.i
+
+demo/main.s: demo/main.cpp.s
+.PHONY : demo/main.s
+
+# target to generate assembly for a file
+demo/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engnet_demo.dir/build.make CMakeFiles/engnet_demo.dir/demo/main.cpp.s
+.PHONY : demo/main.cpp.s
 
 # Help Target
 help:
@@ -132,6 +169,10 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... engnet_demo"
+	@echo "... demo/main.o"
+	@echo "... demo/main.i"
+	@echo "... demo/main.s"
 .PHONY : help
 
 
